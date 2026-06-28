@@ -43,6 +43,17 @@ logging:
     org.springframework.security: DEBUG
     root: INFO
     com.zaxxer.hikari.HikariConfig: DEBUG
-    
+
+jwt:
+  # Base64 encoded key (256-bit minimum) used to sign and verify JWT tokens.
+  secret: QTR6a2xWb0hNQ3RyU2FKT2V3TW9EcXhUV0NwM2tuR3hQeW5KVlBrUE5xOD0=
+  expiration-ms: 86400000
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
 
 

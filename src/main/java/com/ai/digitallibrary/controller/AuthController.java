@@ -5,14 +5,11 @@ import com.ai.digitallibrary.dto.SignInRequest;
 import com.ai.digitallibrary.dto.SignUpRequest;
 import com.ai.digitallibrary.dto.UserResponseDTO;
 import com.ai.digitallibrary.service.AuthUserService;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -36,14 +33,9 @@ public class AuthController {
 
     @PostMapping("/sign-in")
     public ResponseEntity<AuthResponseDTO> signIn(
-            @Valid @RequestBody SignInRequest signInRequest,
-            HttpServletRequest request
+            @Valid @RequestBody SignInRequest signInRequest
     ) {
-        AuthResponseDTO response = authUserService.signIn(signInRequest);
-        HttpSession session = request.getSession(true);
-        session.setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(authUserService.signIn(signInRequest));
     }
 
     @GetMapping("/fetch-user-seession")
