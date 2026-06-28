@@ -66,7 +66,7 @@ public class Users extends AbstractAuditEntity implements UserDetails{
     @Override
     @NullMarked
     public  Collection<? extends GrantedAuthority> getAuthorities() {
-        return Collections.singletonList(new SimpleGrantedAuthority(this.role.name()));
+        return Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + this.role.name()));
     }
 
 

@@ -1,18 +1,18 @@
 package com.ai.digitallibrary.service;
 
 import com.ai.digitallibrary.dto.*;
+import com.ai.digitallibrary.exception.BadRequestException;
 import com.ai.digitallibrary.exception.NotFoundException;
 import com.ai.digitallibrary.exception.UnauthorizedException;
 import com.ai.digitallibrary.model.Users;
 import com.ai.digitallibrary.repository.UserRepository;
+import com.ai.digitallibrary.security.JwtService;
 import com.ai.digitallibrary.util.Role;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullUnmarked;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -32,16 +32,17 @@ public class AuthUserServiceImpl implements UserDetailsService, AuthUserService 
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-
-    // @Lazy prevents circular dependency: AuthUserServiceImpl -> AuthenticationManager -> SecurityConfig -> AuthUserServiceImpl
+    private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
 
     @Autowired
     public AuthUserServiceImpl(UserRepository userRepository,
                                PasswordEncoder passwordEncoder,
+                               JwtService jwtService,
                                @Lazy AuthenticationManager authenticationManager) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
         this.authenticationManager = authenticationManager;
     }
 
@@ -59,14 +60,15 @@ public class AuthUserServiceImpl implements UserDetailsService, AuthUserService 
                 new UsernamePasswordAuthenticationToken(request.email(), request.password())
         );
         SecurityContextHolder.getContext().setAuthentication(authentication);
-        return AuthResponseDTO.of(getUserByEmail(request.email()));
+        Users user = getUserByEmail(request.email());
+        return AuthResponseDTO.of(user, jwtService.generateToken(user));
     }
 
     @Override
     public AuthResponseDTO createUser(SignUpRequest request) {
         // check for existing user via repository — not loadUserByUsername (which throws)
         if (userRepository.findByEmail(request.email()).isPresent()) {
-            throw new RuntimeException("User already exists with email: " + request.email());
+            throw new BadRequestException("User already exists with email: {0}", "email", request.email());
         }
 
         Users user = Users.builder()
@@ -78,7 +80,8 @@ public class AuthUserServiceImpl implements UserDetailsService, AuthUserService 
                 .lastName(request.lastName())
                 .build();
 
-        return AuthResponseDTO.of(userRepository.save(user));
+        Users savedUser = userRepository.save(user);
+        return AuthResponseDTO.of(savedUser, jwtService.generateToken(savedUser));
     }
 
     @Override
