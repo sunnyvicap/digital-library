@@ -3,6 +3,7 @@ package com.ai.digitallibrary.service;
 
 import com.ai.digitallibrary.dto.BookResponseDTO;
 import com.ai.digitallibrary.dto.CreateBookRequest;
+import com.ai.digitallibrary.exception.BadRequestException;
 import com.ai.digitallibrary.model.Author;
 import com.ai.digitallibrary.model.Book;
 import com.ai.digitallibrary.repository.AuthorRepository;
@@ -28,7 +29,6 @@ public class BookService {
     }
 
 
-    @Transactional
     public BookResponseDTO createBook(CreateBookRequest request) {
 
         // check if author is already present in the database
@@ -48,14 +48,12 @@ public class BookService {
         return BookResponseDTO.mapToBookResponseDto(saved);
     }
 
-    @Transactional(readOnly = true)
     public BookResponseDTO getBookById(Long bookId) {
         return BookResponseDTO.mapToBookResponseDto(bookRepository.findById(bookId)
-                .orElseThrow(() -> new RuntimeException("Book not found")));
+                .orElseThrow(() -> new BadRequestException("Book not found", "getBookById", String.valueOf(bookId))));
     }
 
 
-    @Transactional(readOnly = true)
     public List<BookResponseDTO> getAllBooks() {
         return bookRepository.findAll().stream()
                 .map(BookResponseDTO::mapToBookResponseDto)

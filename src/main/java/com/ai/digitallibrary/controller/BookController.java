@@ -4,6 +4,7 @@ import com.ai.digitallibrary.dto.ApiResponse;
 import com.ai.digitallibrary.dto.BookResponseDTO;
 import com.ai.digitallibrary.dto.CreateBookRequest;
 import com.ai.digitallibrary.service.BookService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/book")
 public class BookController {

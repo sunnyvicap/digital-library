@@ -39,7 +39,7 @@ public class AuthController {
     }
 
     @GetMapping("/fetch-user-seession")
-    public ResponseEntity<UserResponseDTO> getUserSession(
+    public ResponseEntity<AuthResponseDTO> getUserSession(
             @RequestParam(required = false)
             @NotBlank(message = "email-id is blank.")
             @Email(message = "Please provide a valid email-id.")

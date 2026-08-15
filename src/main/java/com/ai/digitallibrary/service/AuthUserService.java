@@ -12,5 +12,5 @@ public interface AuthUserService {
 
       AuthResponseDTO signIn(SignInRequest authRequest);
       AuthResponseDTO createUser(SignUpRequest authRequest);
-      UserResponseDTO fetchUserSession(String email);
+      AuthResponseDTO fetchUserSession(String email);
 }

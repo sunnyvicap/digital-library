@@ -85,14 +85,14 @@ public class AuthUserServiceImpl implements UserDetailsService, AuthUserService 
     }
 
     @Override
-    public UserResponseDTO fetchUserSession(String email) {
-        Users users = getUserByEmail(email);
+    public AuthResponseDTO fetchUserSession(String email) {
+        Users user = getUserByEmail(email);
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (Objects.isNull(auth) || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
             throw new UnauthorizedException("Unauthorized access for email: {0}", "getUserSession", email);
         }
-        return UserResponseDTO.of(users);
+        return AuthResponseDTO.of(user, jwtService.generateToken(user)) ;
     }
 
 
