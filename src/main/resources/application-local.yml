@@ -1,0 +1,23 @@
+spring:
+  main:
+    banner-mode: off
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/digital-library
+    username: postgres
+    password: root
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 5
+      pool-name: DigitalLibraryHikariCP
+      max-lifetime: 1800000
+      connection-timeout: 30000
+      idle-timeout: 600000
+
+
+logging:
+  level:
+    org.springframework.security: DEBUG
+    root: INFO
+    com.zaxxer.hikari.HikariConfig: DEBUG
